@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>JavaScript Interview Questions</title>
+  <style>
+    :root {
+      --bg-color: #ffffff;
+      --text-color: #000000;
+      --card-bg: #f8f9fa;
+      --question-color: #d63384;
+      --answer-color: #49525b;
+    }
+
+    body.dark {
+      --bg-color: #121212;
+      --text-color: #ffffff;
+      --card-bg: #1e1e1e;
+      --question-color: #d63384;
+      --answer-color: #dee2e6;
+    }
+
+    body {
+      font-family: Arial, sans-serif;
+      background-color: var(--bg-color);
+      color: var(--text-color);
+      margin: 0;
+      padding: 20px;
+    }
+
+    .header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+
+    .tabs {
+      margin-top: 20px;
+      display: flex;
+      gap: 15px;
+      flex-wrap: wrap;
+    }
+
+    .tab-btn {
+      background-color: #e9ecef;
+      border: none;
+      padding: 10px 16px;
+      border-radius: 6px;
+      cursor: pointer;
+      transition: 0.3s;
+    }
+
+    .tab-btn.active {
+      background-color: #d63384;
+      color: white;
+    }
+
+    .faq-container {
+      margin-top: 20px;
+    }
+
+    .faq-item {
+      background-color: var(--card-bg);
+      padding: 5px 10px;
+      border-radius: 6px;
+      margin-bottom: 12px;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.1);
+      transition: background 0.3s;
+      font-size: 14px;
+    }
+
+    .faq-question {
+      font-weight: bold;
+      display: flex;
+      justify-content: space-between;
+      cursor: pointer;
+      color: var(--question-color);
+    }
+
+    .faq-answer {
+      margin-top: 10px;
+      display: none;
+      line-height: 1.6;
+      color: var(--answer-color);
+      padding-left: 10px;
+      font-size: 12px;
+    }
+
+    .toggle-theme {
+      font-size: 10px;
+      line-height: 1;
+      padding: 8px 8px;
+      background-color: transparent;
+
+      border-radius: 50%;
+      color: #007bff;
+      cursor: pointer;
+      transition: background 0.3s;
+    }
+
+    body.dark .toggle-theme {
+      border-color: #74c0fc;
+      color: #74c0fc;
+    }
+
+    .question {
+      color: #d63384;
+    }
+  </style>
+</head>
+
+<body>
+  <div class="header">
+    <h2 class="question">JavaScript Interview Questions</h2>
+    <button class="toggle-theme" id="themeToggle" onclick="toggleTheme()">🌙</button>
+  </div>
+
+  <div class="tabs">
+
+    <button class="tab-btn" onclick="showSection('project-based', this)">Javascript Interview Ques</button>
+  </div>
+
+  <div class="faq-container" id="faqContainer"></div>
+
+  <script>
+    const faqData = [
+      {
+        "level": "interview-questions",
+        "category": "JavaScript Scoping",
+        "question": "What is scope in JavaScript?",
+        "answer": "Scope in JavaScript refers to the accessibility of variables, functions, and objects in a particular part of your code during runtime. It determines the visibility of these resources within different areas of your code, controlling where a variable can be referenced and used."
+      },
+      {
+        "level": "interview-questions",
+        "category": "Web Technologies",
+        "question": "What is a service worker?",
+        "answer": "A Service Worker is a JavaScript file that runs in the background, separate from a web page. It acts as a programmable network proxy, intercepting and handling network requests from your web page, managing a cache of responses, and providing features like rich offline experiences (offline-first web applications), periodic background syncs, and push notifications. It operates independently of the main browser thread."
+      },
+      {
+        "level": "interview-questions",
+        "category": "Web Technologies",
+        "question": "How do you manipulate DOM using a service worker?",
+        "answer": "A Service Worker cannot directly access or manipulate the DOM. It runs in a separate thread. However, it can communicate with the web pages it controls by sending and receiving messages using the `postMessage()` interface. The controlled web page then receives these messages and can manipulate its own DOM based on the information received from the Service Worker."
+      },
+      {
+        "level": "interview-questions",
+        "category": "Web Technologies",
+        "question": "How do you reuse information across service worker restarts?",
+        "answer": "Service Workers are designed to be terminated when not in use and restarted when needed, meaning you cannot rely on global state or in-memory variables persisting across restarts. To reuse information and persist data across Service Worker restarts, you must use client-side storage mechanisms. The primary and most suitable API for this is **IndexedDB**, which allows for the storage of larger amounts of structured data, including files/blobs, and can be accessed by Service Workers."
+      },
+      {
+        "level": "interview-questions",
+        "category": "Web Technologies",
+        "question": "What is IndexedDB?",
+        "answer": "IndexedDB is a low-level API for client-side storage of large amounts of structured data in a web browser. It's a powerful NoSQL-like database system built into web browsers, providing transactional capabilities and using indexes to enable high-performance searches of the stored data. It is suitable for applications requiring significant offline capabilities."
+      },
+      {
+        "level": "interview-questions",
+        "category": "Web Technologies",
+        "question": "What is web storage?",
+        "answer": "Web Storage is an API that provides a mechanism for web browsers to store key/value pairs locally within the user's browser, offering a more intuitive and secure alternative to cookies for client-side data storage. It provides two main types of storage:\n\n* **Local Storage (`localStorage`)**: Stores data for the current origin with no expiration date; data persists even when the browser is closed.\n* **Session Storage (`sessionStorage`)**: Stores data for a single browser session; data is lost when the browser tab is closed."
+      },
+      {
+        "level": "interview-questions",
+        "category": "Web Technologies",
+        "question": "What is a post message?",
+        "answer": "The `postMessage()` method provides a secure way for Window objects to communicate with each other across different origins (cross-origin communication). This allows scripts running on different domains, or between a page and an embedded iframe/pop-up, to send and receive messages, overcoming the same-origin policy limitations that typically restrict direct access between scripts from different origins."
+      },
+      {
+        "level": "interview-questions",
+        "category": "Web Technologies",
+        "question": "What is a Cookie?",
+        "answer": "A cookie is a small piece of data (text file) that a server sends to a user's web browser. The browser then stores it locally and sends it back to the same server with every subsequent request. Cookies are saved as key/value pairs and are primarily used to remember information about the user, such as authentication status, user preferences, or tracking user activity."
+      },
+      {
+        "level": "interview-questions",
+        "category": "Web Technologies",
+        "question": "Why do you need a Cookie?",
+        "answer": "Cookies are needed primarily to **remember information about the user and their activities** across multiple visits or interactions with a website. They enable stateful sessions over the stateless HTTP protocol. Common uses include:\n\n* **User Authentication**: Keeping users logged in.\n* **Personalization**: Storing user preferences (e.g., language, theme).\n* **Session Management**: Tracking items in a shopping cart.\n* **Tracking**: Analyzing user behavior for analytics or targeted advertising."
+      },
+      {
+        "level": "interview-questions",
+        "category": "Web Technologies",
+        "question": "What are the options in a cookie?",
+        "answer": "Several options can be set when creating a cookie to control its behavior:\n\n* **`Expires` (or `Max-Age`)**: Sets an expiration date (in UTC) for the cookie. If not set, the cookie is a session cookie and is deleted when the browser closes. `Max-Age` specifies a time in seconds relative to the current time.\n    `document.cookie = \"username=John; expires=Sat, 8 Jun 2019 12:00:00 UTC\";`\n* **`Path`**: Specifies the URL path for which the cookie is valid. By default, it's the current page's path. A cookie set with `path=/` is accessible across the entire domain.\n    `document.cookie = \"username=John; path=/services\";`\n* **`Domain`**: Specifies the domain for which the cookie is valid. By default, it's the domain of the page that set the cookie. Allows cookies to be accessible to subdomains.\n* **`Secure`**: Ensures the cookie is only sent over HTTPS (secure) connections.\n* **`HttpOnly`**: Prevents client-side JavaScript from accessing the cookie, enhancing security against XSS attacks.\n* **`SameSite`**: Controls whether a cookie is sent with cross-site requests (e.g., `Strict`, `Lax`, `None`), providing protection against CSRF attacks."
+      },
+      {
+        "level": "interview-questions",
+        "category": "Web Technologies",
+        "question": "How do you delete a cookie?",
+        "answer": "To delete a cookie, you need to set its `Expires` option to a date in the past. You typically don't need to specify a cookie value, but it's crucial to match the `Path` and `Domain` options of the cookie you intend to delete to ensure it's removed correctly. If the `Path` is not specified or does not match, the browser might not delete the cookie."
+      },
+      {
+        "level": "interview-questions",
+        "category": "Web Technologies",
+        "question": "What are the differences between cookie, local storage and session storage?",
+        "answer": "Here's a comparison of Cookies, Local Storage, and Session Storage:\n\n| Feature              | Cookie                              | Local Storage                    | Session Storage                      |\n| :------------------- | :---------------------------------- | :------------------------------- | :----------------------------------- |\n| **Accessed by** | Both server-side & client-side      | Client-side only                 | Client-side only                     |\n| **Expiration** | Manually configured (Expires/Max-Age) | Forever until manually deleted   | Until browser tab is closed          |\n| **Max Data Size** | 4KB                                 | 5MB (typical)                    | 5MB (typical)                        |\n| **Sent with requests** | Yes (automatically with HTTP headers) | No                               | No                                   |\n| **SSL Support** | Supported (with `Secure` flag)      | Not directly via API             | Not directly via API                 |\n| **Accessibility** | Any window/tab within domain        | Any window/tab within same origin | Only accessible in the same tab/window |\n| **Purpose** | Session management, tracking, small data | Larger, persistent client-side data | Temporary, session-specific data     |"
+      },
+      {
+        "level": "interview-questions",
+        "category": "Web Technologies",
+        "question": "What is the main difference between localStorage and sessionStorage?",
+        "answer": "The main difference between `localStorage` and `sessionStorage` lies in their **data persistence**:\n\n* **`localStorage`**: Persists data even when the browser is closed and reopened. It has no expiration time; data remains until explicitly deleted by the user or script.\n* **`sessionStorage`**: Data is cleared when the page session ends, which typically means when the browser tab or window is closed. It's session-specific."
+      },
+      {
+        "level": "interview-questions",
+        "category": "Web Technologies",
+        "question": "How do you access web storage?",
+        "answer": "Web Storage (both `localStorage` and `sessionStorage`) is accessed via properties on the global `Window` object. The `Window` object implements `WindowLocalStorage` and `WindowSessionStorage` objects, which expose the `localStorage` and `sessionStorage` properties, respectively. These properties provide access to a `Storage` object instance, through which data can be set, retrieved, and removed using methods like `setItem()`, `getItem()`, `removeItem()`, and `clear()`."
+      },
+      {
+        "level": "interview-questions",
+        "category": "Web Technologies",
+        "question": "What are the methods available on session storage?",
+        "answer": "The `sessionStorage` object, like `localStorage`, provides the following methods for managing stored data:\n\n* **`setItem(key, value)`**: Saves a key-value pair to session storage.\n    `sessionStorage.setItem('key', 'value');`\n* **`getItem(key)`**: Retrieves the value associated with a given key from session storage.\n    `let data = sessionStorage.getItem('key');`\n* **`removeItem(key)`**: Removes a key-value pair from session storage.\n    `sessionStorage.removeItem('key');`\n* **`clear()`**: Removes all key-value pairs from session storage for the current origin.\n    `sessionStorage.clear();`"
+      },
+      {
+        "level": "interview-questions",
+        "category": "Web Technologies",
+        "question": "What is a storage event and its event handler?",
+        "answer": "The **`StorageEvent`** is an event that fires when a storage area (`localStorage` or `sessionStorage`) has been changed by another document or tab from the same origin. It allows other open windows/tabs to react to changes made to the storage.\n\nThe **`onstorage`** property of the `window` object is the event handler for processing these `StorageEvent`s. When a storage event occurs, the function assigned to `window.onstorage` will be executed, receiving a `StorageEvent` object with details about the change (key, old value, new value, URL, storage area)."
+      },
+      {
+        "level": "interview-questions",
+        "category": "Web Technologies",
+        "question": "Why do you need web storage?",
+        "answer": "Web storage (Local Storage and Session Storage) is needed as a more modern and robust client-side storage solution compared to cookies. Key reasons include:\n\n* **Larger Capacity**: Can store significantly larger amounts of data (typically 5MB) than cookies (4KB).\n* **Performance**: Data is never transferred to the server with every HTTP request, reducing network overhead and improving website performance.\n* **Security**: More secure as the data is not automatically sent with every request, reducing risks like CSRF, and it's not vulnerable to typical cookie-based attacks.\n* **Simplicity**: Provides a simpler API for storing and retrieving key-value pairs locally.\n* **Offline Capabilities**: Essential for building offline-first web applications, especially when combined with Service Workers."
+      },
+    ]
+
+    // Split into different arrays
+    const interviewquestions = faqData.filter(item => item.level === 'interview-questions');
+  
+    const faqContainer = document.getElementById('faqContainer');
+
+    function renderFAQs(level) {
+      faqContainer.innerHTML = '';
+      let selectedData = [];
+
+      if (level === 'interview-questions') selectedData = interviewquestions;
+
+      selectedData.forEach((item, index) => {
+        const div = document.createElement("div");
+        div.className = "faq-item";
+        div.innerHTML = `
+          <div class="faq-question" onclick="toggleAnswer('answer-${level}-${index}')">
+            <span><strong>${index + 1}: </strong> ${item.question}</span>
+            <span>▶</span>
+          </div>
+          <div class="faq-answer" id="answer-${level}-${index}">${item.answer}</div>
+        `;
+        faqContainer.appendChild(div);
+      });
+    }
+
+    function toggleAnswer(id) {
+      const el = document.getElementById(id);
+      el.style.display = el.style.display === "block" ? "none" : "block";
+    }
+
+    function toggleTheme() {
+      const body = document.body;
+      const themeBtn = document.getElementById("themeToggle");
+
+      body.classList.toggle("dark");
+
+      // Toggle icon based on theme
+      if (body.classList.contains("dark")) {
+        themeBtn.textContent = "🌞"; // Light mode icon
+      } else {
+        themeBtn.textContent = "🌙"; // Dark mode icon
+      }
+    }
+
+    function showSection(level, button) {
+      const allTabs = document.querySelectorAll('.tab-btn');
+      allTabs.forEach(tab => tab.classList.remove('active'));
+      button.classList.add('active');
+      renderFAQs(level);
+    }
+
+    // Initial render
+    renderFAQs('interview-questions');
+  </script>
+</body>
+
+</html>

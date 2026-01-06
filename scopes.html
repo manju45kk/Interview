@@ -1,0 +1,599 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>JavaScript Scope - Interactive Playground</title>
+  <style>
+    :root {
+      --bg-light: #f9f9f9;
+      --text-light: #000;
+      --bg-dark: #121212;
+      --text-dark: #eee;
+      --primary: #d63384;
+    }
+
+    body.light {
+      background-color: var(--bg-light);
+      color: var(--text-light);
+    }
+
+    body.dark {
+      background-color: var(--bg-dark);
+      color: var(--text-dark);
+    }
+
+    body {
+      font-family: "Segoe UI", sans-serif;
+      padding: 30px;
+      transition: background 0.3s, color 0.3s;
+    }
+
+    h1 {
+      color: var(--primary);
+    }
+
+    .theme-toggle {
+      float: right;
+      margin-top: -40px;
+    }
+
+    .add-button {
+      margin: 10px 0;
+      padding: 5px 8px;
+      background-color: green;
+      color: white;
+      border: none;
+      border-radius: 5px;
+      cursor: pointer;
+    }
+
+    .example {
+      margin-bottom: 40px;
+      border: 1px solid #444;
+      padding: 15px;
+      border-radius: 8px;
+      background: #1e1e1e;
+    }
+
+    body.light .example {
+      background: #f0f0f0;
+      border: 1px solid #aaa;
+    }
+
+    input,
+    textarea {
+      width: 100%;
+      padding: 10px;
+      font-family: monospace;
+      border: 1px solid #ccc;
+      border-radius: 6px;
+      margin-bottom: 10px;
+      background: #2d2d2d;
+      color: white;
+      padding-right: 0px;
+    }
+
+    body.light input,
+    body.light textarea {
+      background: #fff;
+      color: #000;
+    }
+
+    .textarea-custom {
+      min-height: 300px;
+    }
+
+    button {
+      margin-top: 10px;
+      margin-right: 8px;
+      padding: 4px 12px;
+      border: none;
+      border-radius: 4px;
+      background-color: var(--primary);
+      color: white;
+      cursor: pointer;
+    }
+
+    .output,
+    .explanation {
+      background: #222;
+      color: #0f0;
+      padding: 10px;
+      margin-top: 10px;
+      font-family: monospace;
+      border-radius: 4px;
+      white-space: pre-wrap;
+      display: none;
+    }
+
+    .explanation {
+      color: #f0f0f0;
+      background-color: #333;
+    }
+
+    body.light .output {
+      background-color: #e0ffe0;
+      color: #006600;
+    }
+
+    body.light .explanation {
+      background-color: #ddd;
+      color: #000;
+    }
+
+    .pagination {
+      display: flex;
+      justify-content: center;
+      gap: 10px;
+      margin-top: 20px;
+      align-items: center;
+    }
+
+    .page-info {
+      font-weight: bold;
+      color: var(--primary);
+    }
+
+    .example-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+
+    #addFormContainer {
+      display: none;
+    }
+  </style>
+</head>
+
+<body class="dark">
+  <h1>
+    📚 JavaScript Scope - Interactive Playground
+    <span onclick="toggleInfo()" style="cursor:pointer; font-size: 18px;" title="Show info">ℹ️</span>
+  </h1>
+  <button class="theme-toggle" onclick="toggleTheme()">Toggle Theme</button>
+
+  <div id="scopeInfo" style="display:none; padding: 10px 20px; border-radius: 6px; margin-bottom: 20px;">
+    <h3>🔍 What is JavaScript Scope?</h3>
+    <p>Scope in JavaScript defines the accessibility or visibility of variables. It determines where variables, functions,
+      and objects can be used in your code. Scope helps prevent name collisions and controls variable lifetimes.</p>
+    <h3>🧠 Why Scope Matters?</h3>
+    <ul>
+      <li>It helps avoid unexpected bugs due to variable shadowing.</li>
+      <li>It allows writing modular, maintainable, and secure code.</li>
+      <li>It plays a key role in concepts like <strong>closures</strong>, <strong>hoisting</strong>, and <strong>lexical environments</strong>.</li>
+    </ul>
+    <h3>🌐 Types of JavaScript Scope</h3>
+    <h4>1. Global Scope</h4>
+    <ul>
+      <li>Variables declared outside of any function or block have global scope.</li>
+      <li>Accessible from anywhere in the code.</li>
+      <li>Declared using <code>var</code>, <code>let</code>, or <code>const</code> outside functions.</li>
+    </ul>
+  </div>
+
+  <button class="add-button" onclick="toggleAddForm()">➕ Add Example</button>
+
+  <div id="addFormContainer" class="example">
+    <h3 id="formTitle">Add New Scope Example</h3>
+    <input id="newTitle" placeholder="Title" />
+    <textarea id="newCode" class="textarea-custom" placeholder="Code"></textarea>
+    <textarea id="newExplanation" placeholder="Explanation"></textarea>
+    <button id="submitBtn" onclick="submitExample()">✅ Add</button>
+    <button onclick="cancelEdit()" style="background-color:red">❌ Cancel</button>
+  </div>
+
+  <div id="examples"></div>
+
+  <div class="pagination">
+    <button onclick="previousPage()">Previous</button>
+    <button onclick="nextPage()">Next</button>
+    <span class="page-info" id="pageInfo"></span>
+  </div>
+
+  <script>
+    function toggleTheme() {
+      const body = document.body;
+      body.classList.toggle('light');
+      body.classList.toggle('dark');
+    }
+
+    function toggleInfo() {
+      const infoBox = document.getElementById("scopeInfo");
+      infoBox.style.display = infoBox.style.display === "none" ? "block" : "none";
+    }
+
+const examples = [
+  {
+    title: "Function Scope with var",
+    code: `function testScope(){
+  var x = 30;
+  if(true){
+    var x = 20;
+    console.log(x);
+  }
+  console.log(x);
+}
+testScope();`,
+    explanation: "The variable `x` is function scoped. Re-declaring it inside the block affects the outer variable."
+  },
+  {
+    title: "Block Scope with let",
+    code: `function testScopeOne() {
+  let y = 10;
+  if(true) {
+    let y = 20;
+    console.log(y);
+  }
+  console.log(y);
+}
+testScopeOne();`,
+    explanation: "Each `let y` is scoped to its block, so the inner `y` doesn't affect the outer one."
+  },
+  {
+    title: "Temporal Dead Zone Error",
+    code: `let z = 100;
+function display(){
+  console.log(z);
+  let z = 200;
+  console.log(z);
+}
+display();`,
+    explanation: "Accessing `z` before its declaration results in a ReferenceError due to Temporal Dead Zone."
+  },
+  {
+    title: "Inner Function Scope Access",
+    code: `function outerScope() {
+  var outer = 'Outer';
+  function innerFunction() {
+    var inner = 'Inner';
+    console.log(outer);
+    console.log(inner);
+  }
+  innerFunction();
+  console.log(inner);
+}
+outerScope();`,
+    explanation: "The outer function can't access variables declared inside the inner function."
+  },
+  {
+    title: "Hoisting with var",
+    code: `var a = 1;
+function foo() {
+  console.log(a);
+  var a = 2;
+  console.log(a);
+}
+console.log(a);
+foo();`,
+    explanation: "Due to hoisting, `a` is undefined in the function until it's assigned."
+  },
+  {
+    title: "Temporal Dead Zone with let",
+    code: `let b = 1;
+function bar() {
+  console.log(b);
+  let b = 2;
+  console.log(b);
+}
+bar();`,
+    explanation: "Accessing a `let` before its declaration causes a ReferenceError."
+  },
+  {
+    title: "Condition with var inside function",
+    code: `var c = 1;
+function baz() {
+  console.log(c);
+  if(false) {
+    var c = 2;
+  }
+  console.log(c);
+}
+baz();`,
+    explanation: "`var c` is hoisted, so it's undefined until it's assigned even if condition is false."
+  },
+  {
+    title: "Block Scope with let",
+    code: `let d = 1;
+if(true) {
+  let d = 3;
+  console.log(d);
+}
+console.log(d);`,
+    explanation: "Two separate `d` variables exist in different scopes."
+  },
+  {
+    title: "Closure Example",
+    code: `function outer() {
+  var e = 1;
+  return function inner() {
+    return e;
+  }
+}
+var innerFn = outer();
+console.log(innerFn());`,
+    explanation: "Closure allows inner function to access `e` even after outer function has returned."
+  },
+  {
+    title: "Modifying Global Variable",
+    code: `var g = 1;
+function example() {
+  g = 2;
+  console.log(g);
+}
+example();
+console.log(g);`,
+    explanation: "Global variable `g` is modified inside the function."
+  },
+  {
+    title: "Shadowing with var",
+    code: `function test(){
+  var h = 1;
+  function inner(){
+    h++;
+    var h = 3;
+    console.log(h);
+  }
+  inner();
+  console.log(h);
+}
+test();`,
+    explanation: "`h` is hoisted inside inner, so `h++` works on undefined."
+  },
+  {
+    title: "Nested Block Scope",
+    code: `let i = 1;
+{
+  let i = 2;
+  console.log(i);
+}
+console.log(i);`,
+    explanation: "Two separate variables `i` in different block scopes."
+  },
+  {
+    title: "IIFE and Global Scope",
+    code: `var j = 1;
+(function(){
+  var j = 2;
+  console.log(j);
+})();
+console.log(j);`,
+    explanation: "IIFE creates a new scope so outer `j` is unaffected."
+  },
+  {
+    title: "Independent Closures",
+    code: `function makerCounter() {
+  let count = 0;
+  return function() {
+    count++;
+    return count;
+  }
+}
+const counter1 = makerCounter(); 
+const counter2 = makerCounter();
+console.log(counter1());
+console.log(counter1());
+console.log(counter2());
+console.log(counter2());`,
+    explanation: "Each closure maintains its own `count` variable."
+  },
+  {
+    title: "TDZ Error with let",
+    code: `let k = 10;
+function outerFunction() {
+  console.log(k);
+  let k = 20;
+}
+outerFunction();`,
+    explanation: "Accessing `k` before its declaration causes ReferenceError."
+  },
+  {
+    title: "Block Scope with const",
+    code: `const i = 1;
+{
+  const i = 2;
+  console.log(i);
+}
+console.log(i);`,
+    explanation: "Each `i` is confined to its block."
+  },
+  {
+    title: "Mix of var, let, const",
+    code: `var m = 1;
+let n = 2;
+const o = 3;
+{
+  var m = 10;
+  let n = 20;
+  const o = 30;
+  console.log(m, n, o);
+}
+console.log(m, n, o);`,
+    explanation: "`var` leaks out of block but `let` and `const` don't."
+  },
+  {
+    title: "Hoisting Inside Function",
+    code: `var p = 5;
+function foo(){
+  console.log(p);
+  var p = 10;
+  console.log(p);
+}
+foo();`,
+    explanation: "`var p` is hoisted, first log shows undefined."
+  },
+  {
+    title: "Closure for Private Variable",
+    code: `function closoureExample(){
+  var secret = 'I am secreat';
+  return function (){
+    return secret;
+  }
+}
+var getSecreat = closoureExample();
+console.log(getSecreat());`,
+    explanation: "Closure allows access to private variable `secret`."
+  },
+  {
+    title: "Shadowing Outer Variable",
+    code: `function outer(){
+  var outerVar = 'I am the outer variable';
+  function inner(){
+    console.log(outerVar);
+    var outerVar = 'I am the inner variable';
+    console.log(outerVar);
+  }
+  inner();
+}
+outer();`,
+    explanation: "Inner variable shadows the outer due to hoisting, so first log is undefined."
+  }
+];
+
+
+    let currentPage = 0;
+    const examplesPerPage = 1;
+    let editIndex = null;
+
+    const examplesContainer = document.getElementById("examples");
+    const pageInfo = document.getElementById("pageInfo");
+
+    function renderExamples() {
+      examplesContainer.innerHTML = "";
+      const start = currentPage * examplesPerPage;
+      const visible = examples.slice(start, start + examplesPerPage);
+
+      visible.forEach((ex, i) => {
+        const index = start + i;
+        const div = document.createElement("div");
+        div.className = "example";
+        div.innerHTML = `
+        <div class="example-header">
+          <h3>Example ${index + 1}: ${ex.title}</h3>
+          <div>
+            <button onclick="toggleOutput('code${index}', 'output${index}', this)">Run</button>
+            <button onclick="toggleExplanation('explanation${index}', this)">Show Explanation</button>
+            <button onclick="editExample(${index})">✏️ Edit</button>
+            <button onclick="deleteExample(${index})">🗑️ Delete</button>
+          </div>
+        </div>
+        <textarea class='textarea-custom' id="code${index}">${ex.code}</textarea>
+        <div id="output${index}" class="output"></div>
+        <div id="explanation${index}" class="explanation">${ex.explanation}</div>`;
+        examplesContainer.appendChild(div);
+      });
+
+      pageInfo.textContent = `Example ${currentPage + 1} of ${examples.length}`;
+    }
+
+    function runCode(codeId, outputId) {
+      const code = document.getElementById(codeId).value;
+      const outputDiv = document.getElementById(outputId);
+      const originalConsoleLog = console.log;
+      let logs = "";
+      try {
+        console.log = (...args) => logs += args.join(" ") + "\n";
+        new Function(code)();
+        outputDiv.textContent = logs || "✅ Code executed with no output.";
+      } catch (err) {
+        outputDiv.textContent = "❌ Error: " + err.message;
+      } finally {
+        console.log = originalConsoleLog;
+      }
+    }
+
+    function toggleOutput(codeId, outputId, btn) {
+      const output = document.getElementById(outputId);
+      output.style.display = output.style.display === "block" ? "none" : "block";
+      btn.textContent = output.style.display === "block" ? "Hide Output" : "Run";
+      if (output.style.display === "block") runCode(codeId, outputId);
+    }
+
+    function toggleExplanation(id, btn) {
+      const exp = document.getElementById(id);
+      exp.style.display = exp.style.display === "block" ? "none" : "block";
+      btn.textContent = exp.style.display === "block" ? "Hide Explanation" : "Show Explanation";
+    }
+
+    function toggleAddForm() {
+      resetForm();
+      document.getElementById("addFormContainer").style.display = "block";
+    }
+
+    function cancelEdit() {
+      resetForm();
+      document.getElementById("addFormContainer").style.display = "none";
+    }
+
+    function resetForm() {
+      editIndex = null;
+      document.getElementById("newTitle").value = "";
+      document.getElementById("newCode").value = "";
+      document.getElementById("newExplanation").value = "";
+      document.getElementById("formTitle").textContent = "Add New Scope Example";
+      document.getElementById("submitBtn").textContent = "✅ Add";
+    }
+
+    function submitExample() {
+      const title = document.getElementById("newTitle").value.trim();
+      const code = document.getElementById("newCode").value.trim();
+      const explanation = document.getElementById("newExplanation").value.trim();
+
+      if (!title || !code || !explanation) return alert("Please fill in all fields.");
+
+      const newExample = { title, code, explanation };
+
+      if (editIndex !== null) {
+        examples[editIndex] = newExample;
+      } else {
+        examples.push(newExample);
+        currentPage = examples.length - 1;
+      }
+
+      cancelEdit();
+      renderExamples();
+    }
+
+    function editExample(index) {
+      const ex = examples[index];
+      document.getElementById("newTitle").value = ex.title;
+      document.getElementById("newCode").value = ex.code;
+      document.getElementById("newExplanation").value = ex.explanation;
+      document.getElementById("formTitle").textContent = "Edit Scope Example";
+      document.getElementById("submitBtn").textContent = "💾 Update";
+      editIndex = index;
+      document.getElementById("addFormContainer").style.display = "block";
+    }
+
+    function deleteExample(index) {
+      if (confirm("Delete this example?")) {
+        examples.splice(index, 1);
+        if (currentPage >= examples.length) currentPage = examples.length - 1;
+        renderExamples();
+      }
+    }
+
+    function nextPage() {
+      if ((currentPage + 1) * examplesPerPage < examples.length) {
+        currentPage++;
+        renderExamples();
+      }
+    }
+
+    function previousPage() {
+      if (currentPage > 0) {
+        currentPage--;
+        renderExamples();
+      }
+    }
+
+    renderExamples();
+  </script>
+</body>
+
+</html>

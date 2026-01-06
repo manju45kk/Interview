@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+</head>
+
+<body>
+    <h1 id="header"> Advanced : Find the output examples</h1>
+
+    <script>
+        //Function methods: apply, call, and bind
+
+        //1.apply
+
+        // let cat = { type: 'Cat', sound: 'Meow' };
+        // let dog = { type: 'Dog', sound: 'Woof' };
+
+        // function say(message){
+        //     console.log(message)
+        //     console.log(this.type + this.sound);
+        //     return  this.type + this.sound
+        // }
+
+        // say.apply(cat, ['What cat says']);
+
+        //2. call
+
+        // let cat = { type: 'Cat', sound: 'Meow' };
+        // let dog = { type: 'Dog', sound: 'Woof' };
+
+        // function say(message){
+        //     console.log(message)
+        //     console.log(this.type + this.sound);
+        //     return  message +"" + this.type +" " +this.sound
+        // }
+
+        // say.call(cat, 'What cat says');
+
+        //3 .Bind
+
+        // let car = {
+        //     speed: 5,
+        //     start: function () {
+        //         console.log('Start with ' + this.speed + ' km/h');
+        //     }
+        // };
+        // let aircraft = {
+        //     speed: 10,
+        //     fly: function () {
+        //         console.log('Flying');
+        //     }
+        // };
+
+        // let taxing = aircraft.fly.bind(car)
+        // console.log(taxing());
+
+        //**********************************************************************************************************//
+
+        // 1. Write a function that uses call to change the context (this) of a function.
+
+        // const person = { name: 'Alice' };
+        // function greet() {
+        //     console.log(`Hello, my name is ${person.name}`);
+        //  }  
+
+        //  greet.call(person)
+        // Use apply to find the maximum value in an array.
+        //   const numbers = [5, 6, 2, 3, 7];
+        // const max = Math.max.apply(null, numbers);
+        // console.log(max); // Should print 7
+
+       
+        //**********************************************************************************************************//
+
+        //Demonstrate how bind can be used to create a new function with a specific this value.
+
+        //    let car ={
+        //     speed: 5,
+
+        //     getSpeed : function(){
+        //         console.log('run'+ this.maximubspeed) 
+        //     }
+        //    };
+
+        //    let anoterObject ={
+        //     maximubspeed:'200',
+        //     fly:function(){
+        //         console.log('flying')
+        //     }
+        //    }
+
+        //    let running = car.getSpeed.bind(anoterObject);
+        //    console.log(running());
+
+      
+        //**********************************************************************************************************//
+        // Create a function sum that can take any number of arguments and returns their sum. Use apply to handle an array of numbers.
+        //    function sum(number) {
+        //     console.log(number)
+        //     return numers.reduce.call(numers, (acc, curr) => acc + curr, 0);
+        // }
+        //   let number=[1,2,3,4,5,6];
+
+        //   let cat={
+        //     name :'husky'
+        //   }
+
+        //   let result = sum.apply(cat, number);
+
+        //   console.log(result);
+        // (function(){
+        // console.log('restart')
+        // })();
+
+     
+        //**********************************************************************************************************//
+
+        //Understanding JavaScript Currying
+        //1.add
+        // function Add(A) {
+        //     return function (B) {
+        //         return function (C) {
+        //             return A + B + C
+        //         }
+        //     }
+
+        // }
+
+        // let result = Add(3)(4)(5);
+        // console.log(result)
+
+        
+        //**********************************************************************************************************//
+        function curry(func) {
+                return function curried(...args) {
+                    if (args.length >= func.length) {
+                        return func.apply(this, args);
+                    } else {
+                        return function (...nextArgs) {
+                            return curried.apply(this, args.concat(nextArgs));
+                        };
+                    }
+                };
+            }
+
+            function addThreeNumbers(a, b, c) {
+                debugger
+                return a + b + c;
+            }
+
+            const curriedAdd = curry(addThreeNumbers);
+            console.log(curriedAdd(1)(2)(3)); // Outputs: 6
+            console.log(curriedAdd(1, 2)(3)); // Outputs: 6
+
+
+    </script>
+
+</body>
+
+</html>

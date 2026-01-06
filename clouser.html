@@ -1,0 +1,335 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+</head>
+<style>
+  body {
+      background-color: black;
+      color: white;
+  }
+</style>
+<body>
+  <h1 id="header"> Clousers  : Find the output examples</h1>
+<script>
+
+// What is a Closure?
+// A closure is a function that has access to variables in its outer (enclosing) function's scope, 
+// even after the outer function has returned. 1  This concept might seem a bit tricky at first, 
+// but it's a fundamental part of JavaScript that enables powerful programming patterns
+
+// function outerFunction() {
+//   let outerVariable = "I'm from the outer function";
+
+//   function innerFunction() {
+//     console.log(outerVariable); // Accessing outerVariable
+//   }
+
+//   return innerFunction;
+// }
+
+// let myClosure = outerFunction();
+// myClosure(); // Output: "I'm from the outer function"
+
+
+// Real-world Use Cases
+// Closures are used extensively in JavaScript for:
+
+// Creating private variables and functions (module pattern)
+// Implementing event handlers
+// Currying functions
+// Creating timers and intervals
+
+
+  /****************************************************/
+// function Outer() {
+//     var name="jhon";
+//     function Inner() {
+//         //console.log(name);
+//       let name= "jhon";
+//         return name;
+//     }
+//     return Inner;
+// }
+
+// const myFunctionOuter = Outer();
+
+// console.log(myFunctionOuter()); // jhon
+  /****************************************************/
+// function Outer() {
+//     var name="jhon";
+//     function Inner() {
+//         //console.log(name);
+//         name="new jhon";
+//         return name;
+//     }
+//     return Inner;
+// }
+
+// const myFunctionOuter = Outer();
+
+// console.log(myFunctionOuter()); // new jhon
+
+  /****************************************************/
+// function Outer() {
+//     var name="jhon";
+//     function Inner() {
+//         //console.log(name);
+//        var name="jhon person";
+//         return name;
+//     }
+//     return Inner;
+// }
+
+// const myFunctionOuter = Outer();
+
+// console.log(myFunctionOuter()); // jhon person
+
+  /****************************************************/
+
+// function createCounter() {
+//     let count = 0 ;
+//     return function() {
+//         count ++;
+//         return count;
+//     }
+// }
+
+// const counter1=createCounter();
+// const counter2=createCounter();
+// console.log(counter1()) //1
+// console.log(counter1()) //2
+// // console.log(counter2()) //1
+// // console.log(counter2()) //2
+// console.log(counter1()) //1
+// console.log(counter1()) //2
+
+// console.log(counter1()) //1
+// console.log(counter1()) //2
+// console.log(counter1()) //1
+// console.log(counter1()) //2
+
+
+  /****************************************************/
+
+function createPerson(name){
+    return {
+        getName: function(){
+            return name
+        },
+        setName : function(newName){
+            name: newName;
+        }
+    }
+}
+const person = createPerson('Alia');
+console.log(person.getName()) // Alia
+// person.setName('manju')
+// console.log(person.getName()) // manju
+
+  /****************************************************/
+
+// for(var i=0; i<3; i++) {
+//     setTimeout(function(){
+//         console.log(i);  // 3,3,3
+//     },1000)
+// }
+
+  /****************************************************/
+//   for(var i=0; i<3; i++){
+//     (function(i){
+//         setTimeout(function(){
+//             console.log(i)
+//         },1000)
+
+//     })(i)
+// }   // 0,1,2
+  /****************************************************/
+// for(let i=0; i<3; i++){
+//     setTimeout(function(){
+//         console.log(i);  // 0,1,2
+//     },1000)
+// }
+  /****************************************************/
+// function outer(){
+//     var arr=[];
+//     for(var i=0; i<3; i++){
+//         arr[i] = function(){
+//             return i
+//         }
+//     }
+//     return arr;
+// }
+// var functions = outer();
+// console.log(functions[0]())
+// console.log(functions[0]()) //3
+// console.log(functions[1]()) //3
+// console.log(functions[2]())//3
+
+  /****************************************************/
+// function createCounter (){
+
+//     var counter =0;
+//     return {
+
+//       increment : ()=>{
+//         counter ++;
+//         return counter;
+
+//       },
+
+//       decrement :()=>{
+//         counter --;
+//         return counter;
+//       },
+
+//         getCurrentCount:()=>{
+//         return counter;
+//       }
+//    }
+//     return counter;
+// }
+
+// let counterOperantion = createCounter();
+
+// console.log(counterOperantion.increment());
+// console.log(counterOperantion.increment());
+// console.log(counterOperantion.increment());
+// console.log(counterOperantion.increment());
+// console.log(counterOperantion.decrement());
+// console.log(counterOperantion.decrement());
+// console.log(counterOperantion.decrement());
+// console.log(counterOperantion.decrement());
+// console.log(counterOperantion.getCurrentCount());
+
+  /****************************************************/
+// Example 1: Basic Closure
+
+// function greet(name) {
+//   return function(message) {
+//     return `${message}, ${name}!`;
+//   };
+// }
+
+// const greetJohn = greet("John");
+// console.log(greetJohn("Hello")); // Output: "Hello, John!"
+
+  /****************************************************/
+
+//Example 2: Private Variables
+// function createCounter() {
+//   let count = 0;
+
+//   return function() {
+//     count++;
+//     return count;
+//   };
+// }
+
+// const counter = createCounter();
+// console.log(counter()); // Output: 1
+// console.log(counter()); // Output: 2
+// console.log(counter()); // Output: 3
+
+//Example 3: Loop with Closure
+// for (var i = 1; i <= 3; i++) {
+//   (function(i) {
+//     setTimeout(function() {
+//       console.log(i);
+//     }, i * 1000);
+//   })(i);
+// }
+// Output after 1 second: 1
+// Output after 2 seconds: 2
+// Output after 3 seconds: 3
+
+
+///Example 4: Maintaining State
+
+// function makeMultiplier(x) {
+//   return function(y) {
+//     return x * y;
+//   };
+// }
+
+// const multiplyBy2 = makeMultiplier(2);
+// console.log(multiplyBy2(5)); // Output: 10
+
+//Example 5: Module Pattern
+
+// const counterModule = (function() {
+//   let count = 0;
+
+//   return {
+//     increment: function() {
+//       count++;
+//       return count;
+//     },
+//     decrement: function() {
+//       count--;
+//       return count;
+//     },
+//     getCount: function() {
+//       return count;
+//     }
+//   };
+// })();
+
+// console.log(counterModule.increment()); // Output: 1
+// console.log(counterModule.increment()); // Output: 2
+// console.log(counterModule.getCount());  // Output: 2
+
+// Example 6: Event Handlers
+
+// function attachEventHandler(element, message) {
+//   element.addEventListener('click', function() {
+//     alert(message);
+//   });
+// }
+
+// const button = document.createElement('button');
+// attachEventHandler(button, "Button clicked!");
+// button.click(); // Output: Alert with "Button clicked!"
+
+//Example 7: Currying
+
+// function curry(fn) {
+//   return function(a) {
+//     return function(b) {
+//       return fn(a, b);
+//     };
+//   };
+// }
+
+// const add = curry(function(a, b) {
+//   return a + b;
+// });
+
+// console.log(add(2)(3)); // Output: 5
+
+//Example 8: Memoization 
+// function memoize(fn) {
+//   const cache = {};
+//   return function(...args) {
+//     const key = JSON.stringify(args);
+//     if (!cache[key]) {
+//       cache[key] = fn(...args);
+//     }
+//     return cache[key];
+//   };
+// }
+
+// const factorial = memoize(function(n) {
+//   if (n === 0) return 1;
+//   return n * factorial(n - 1);
+// });
+
+// console.log(factorial(5)); // Output: 120
+// console.log(factorial(5)); // Output: 120 (cached)
+
+</script> 
+</body>
+</html>

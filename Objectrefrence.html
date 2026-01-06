@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+</head>
+<style>
+    body {
+        background-color: black;
+        color: white;
+    }
+</style>
+
+<body>
+    <h1 id="header"> object reference and mutability : Find the output examples</h1>
+    <script>
+
+       /****************************************************************************/
+
+        // let x = { value: 5 };
+        // let y = x;
+        // x.value = 10;
+        // console.log(y.value); //10
+
+     /****************************************************************************/
+
+        // let a = { name: "Alice" };
+        // let b = Object.assign({}, a);
+        // a.name = "Bob";
+        // console.log(b.name); //Alice  - Since Object is copied to new Rference
+
+       /****************************************************************************/
+
+        // let obj1 = { number: 42 };
+        // let obj2 = { ...obj1 };
+        // obj2.number = 24;
+        // console.log(obj1.number, obj2.number); // 42 and 24
+   /****************************************************************************/
+
+        // let original = { nested: { count: 1 } };
+        // let copy = Object.assign({}, original);
+        // copy.nested.count = 2;
+        // console.log(original.nested.count); //2 shallow copy
+
+      /****************************************************************************/
+
+        // let data = { info: { id: 101 } };
+        // let newData = JSON.parse(JSON.stringify(data));
+        // // console.log(newData);
+        // newData.info.id = 202;
+        // console.log(data.info.id);
+        // console.log(newData.info.id); //deepCopy
+
+       /****************************************************************************/
+
+        
+        // let object1 = { key: "value" };
+        // let object2 = object1;
+        // object1 = { key: "new value" };
+        // console.log(object2.key); //value
+        // console.log(object1.key); //new value
+
+      /****************************************************************************/
+        
+        // let a = { x: 1, y: { z: 2 } };
+        // let b = Object.assign({}, a);
+        // b.y.z = 3;
+        // console.log(a.y.z); //3
+   
+ /****************************************************************************/
+        
+        // let objA = { arr: [1, 2, 3] };
+        // let objB = { ...objA };
+        // objB.arr.push(4);
+        // console.log(objA.arr.length);
+     
+ /****************************************************************************/
+        
+        // let x = { val: 3 };
+        // let y = { val: 4 };
+        // x = y;
+        // y.val = 5;
+        // console.log(x.val); //5
+    
+ /****************************************************************************/
+        
+        // let obj1 = { a: { b: 1, c: { d: 1} } };
+        // let obj2 = { ...obj1 };
+        // obj2.a.c = 5;
+        // console.log(obj1.a.b); //2
+      
+ /****************************************************************************/
+        
+        // let o1 = { p: 10 };
+        // let o2 = { p: 20 };
+        // let merged = Object.assign(o1, o2);
+        // console.log(merged.p, o1.p); //20. 20
+      
+ /****************************************************************************/
+        
+        // let original = { prop: 'hello' };
+        // let clone = { ...original };
+        // clone.prop = 'world';
+        // console.log(original.prop);
+       
+/****************************************************************************/   
+        let source = { a: 1 };
+        let target = { b: 2 };
+        Object.assign(target, source);
+        source.a = 3;
+        console.log(target.a);
+      
+ /****************************************************************************/
+        
+        // let person = { name: "John" };
+        // let clonePerson = { ...person };
+        // person.name = "Jane";
+        // console.log(clonePerson.name);
+       
+
+    /****************************************************************************/     
+        // let alpha = { letter: "a" };
+        // let beta = { letter: "b" };
+        // alpha = beta;
+        // beta.letter = "c";
+        // console.log(alpha.letter);
+
+ /****************************************************************************/
+    </script>
+</body>
+
+</html>

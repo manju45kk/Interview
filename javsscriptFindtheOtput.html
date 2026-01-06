@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+</head>
+<style>
+    body {
+        background-color: black;
+        color: white;
+    }
+</style>
+
+<body>
+    <h1 id="header"> JavaScript Output Based Interview Questions</h1>
+
+    <script>
+        /*******************************/
+        // let x = { b: 1, c: 2 };
+        // let y = Object.keys(x);
+        // console.log(y.length); //2
+
+        /*******************************/
+
+        // let x = '{ "b": 1, "c": 2 }';
+        // let y = JSON.parse(x);
+        // console.log(y);
+        // console.log(typeof y); //object
+
+        /***************************/
+
+        // let x = 0.1 + 0.2;
+        // let y = 0.3;
+        // console.log(x);
+        // console.log(y);
+        // console.log(x === y); //false
+        /***************************/
+        // let x = 1 > 2 > 3;
+        // console.log(x);
+        // step1- 1>3 = false;
+        // step2 false>3 = false repreprsets 0
+        // step 0>3 = false
+        //false
+
+        `Explanation: This is because the comparison operators (>) in JavaScript are evaluated from left to right, 
+        and each comparison operator returns a Boolean value (true or false).
+        So when we evaluate the expression 1 > 2 > 3, the following happens:
+        The first comparison, 1 > 2, evaluates to false. The second comparison, false > 3, 
+        implicitly converts false to the number 0 and then compares it to 3. Since 0 is not greater than 3, the expression evaluates to false.
+        Therefore, the value of x is false`;
+
+        /***************************/
+        // let x = false;
+        // let y = "0";
+        // let z = 0;
+
+        // console.log(x == y); //true
+        // console.log(x == z); //true
+        /***************************/
+
+        // let x = [];
+        // let y = "0";
+        // console.log(Boolean(y)); //true
+        // console.log(Boolean(x));  // true
+        /***************************/
+
+        // let x = Infinity;
+        // console.log(typeof x); //numver
+
+
+        /***************************/
+        // let x = "5";
+        // let y = 2;
+        // console.log(x + y); ///52
+        // console.log(x - y);  //3
+
+        /***************************/
+        // let a = () => {
+        //     console.log(this);
+        // };  //window object
+
+        // a()
+
+        /***************************/
+
+        // let x = "hello";
+        // let y = new String("hello");
+        // console.log(y);
+        // console.log(x == y); //true
+        // console.log(x === y); //ffalse
+
+        /********************************************/
+
+        // let x = [];
+        // let y = [];
+        // let z = x + y;
+        // console.log(z);
+        // console.log(typeof z); //string
+        `Explanation: In JavaScript, when you use the + operator with two arrays, or an array and any other object, both operands will be converted to strings before concatenation occurs. This is called implicit type coercion.
+        In this case, x and y are both empty arrays, which means that z will be the empty string (“”) because both arrays will be converted to empty strings before concatenation.
+        Therefore, when you use the typeof operator to check the type of z, it will return “string” because z is a string.`
+
+        /********************************************/
+
+        // let x = true;
+        // let y = false;
+        // let z = x + y && x * y;
+        // console.log(z);
+        /********************************************/
+
+        // function foo(a, b) {
+        //     console.log(arguments[1]);
+        // }
+
+        // foo(3); // undefined
+        //  /********************************************/
+        // function foo(a, b) {
+        //     console.log(arguments[0]);
+        // }
+
+        // foo(3); // 3
+        // /********************************************/
+        // function foo(a, b) {
+        //     console.log(...arguments);
+        // }
+
+        // foo(3); // 3
+        //
+        /********************************************/
+        // let x = 018;
+        // let y = 015;
+
+        // console.log(x - y); 5
+
+        /***********************************************/
+
+        // let x = () => {
+        //     return { y: "z" };
+        // };
+
+        // console.log(typeof x());
+        /***********************************************/
+
+        // let x = [1, 2, 3];
+        // let y = x.slice();
+        // console.log(y);
+
+        // console.log(y, x === y);  ([1,2,3, false)
+
+        /***********************************************/
+
+        // let a = 10;
+        // let b = (a, a + 10);
+        // console.log(b); //20
+
+        /***********************************************/
+
+        // let x = 7;
+        // console.log(!!!7)
+        // let y = !!x && !!!x; // true && false
+        // console.log(y); // false
+
+        /**********************************************************/
+        //     let x = 1;
+        //   console.log(x + x++);   //2
+        /*****************************************************/
+
+        // let x = [null, 0, "0", false, "a"];
+        // let y = x.filter((value) => value);
+
+        // console.log(y);
+
+        // let x = [1, 2, 3];
+        // let y = x.map((x, i) => x + i);
+
+        // let x = [1, 2, 3];
+        // let y = x.join("");
+        // console.log(y); 123
+
+        // console.log(typeof y); //string
+
+        /****************************************************/
+        // let x = {
+        //     y: "z",
+        //     print: () => {
+        //         console.log(this.y) // undefined bcz arrow funcation does not have this
+        //         return this.y === "z";
+        //     },
+        // };
+
+        // console.log(x.print()); // false
+        /**********************************************************************/
+
+        // const arr = [1, 2, 3];
+        // arr.forEach((num) => num * 2);
+
+        // console.log(arr); //forEach Does not modify original arry 1,2,3
+
+        // const arr = [1, 2, 3];
+        // let resurn  = arr.map((num) => num * 2);
+
+        // console.log(resurn) // 2,4,6
+        /************************************************************************/
+        // let x = 5;
+        // let y = 6;
+        // console.log(x += x) // 10
+        // 10 > 6 ? 10 : 6
+        // x += x > y ? x : y;
+
+        // console.log(x);
+
+        /***************************************************************/
+
+        // const a = { b: { c: 2 } };
+        // const b = { ...a };
+        // console.log(b);
+        // a.b.c = 3;
+
+        // console.log(b.b.c); //3
+
+    </script>
+
+</body>
+
+</html>

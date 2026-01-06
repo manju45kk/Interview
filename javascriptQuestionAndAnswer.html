@@ -1,0 +1,353 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>JavaScript Interview Questions</title>
+  <style>
+    :root {
+      --bg-color: #ffffff;
+      --text-color: #000000;
+      --card-bg: #f8f9fa;
+      --question-color: #d63384;
+      --answer-color: #49525b;
+    }
+
+    body.dark {
+      --bg-color: #121212;
+      --text-color: #ffffff;
+      --card-bg: #1e1e1e;
+      --question-color: #d63384;
+      --answer-color: #dee2e6;
+    }
+
+    body {
+      font-family: Arial, sans-serif;
+      background-color: var(--bg-color);
+      color: var(--text-color);
+      margin: 0;
+      padding: 20px;
+    }
+
+    .header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+
+    .tabs {
+      margin-top: 20px;
+      display: flex;
+      gap: 15px;
+      flex-wrap: wrap;
+    }
+
+    .tab-btn {
+      background-color: #e9ecef;
+      border: none;
+      padding: 10px 16px;
+      border-radius: 6px;
+      cursor: pointer;
+      transition: 0.3s;
+    }
+
+    .tab-btn.active {
+      background-color: #d63384;
+      color: white;
+    }
+
+    .faq-container {
+      margin-top: 20px;
+    }
+
+    .faq-item {
+      background-color: var(--card-bg);
+      padding: 5px 10px;
+      border-radius: 6px;
+      margin-bottom: 12px;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.1);
+      transition: background 0.3s;
+      font-size: 14px;
+    }
+
+    .faq-question {
+      font-weight: bold;
+      display: flex;
+      justify-content: space-between;
+      cursor: pointer;
+      color: var(--question-color);
+    }
+
+    .faq-answer {
+      margin-top: 10px;
+      display: none;
+      line-height: 1.6;
+      color: var(--answer-color);
+      padding-left: 10px;
+      font-size: 12px;
+    }
+
+    .toggle-theme {
+      font-size: 10px;
+      line-height: 1;
+      padding: 8px 8px;
+      background-color: transparent;
+
+      border-radius: 50%;
+      color: #007bff;
+      cursor: pointer;
+      transition: background 0.3s;
+    }
+
+    body.dark .toggle-theme {
+      border-color: #74c0fc;
+      color: #74c0fc;
+    }
+
+    .question {
+      color: #d63384;
+    }
+  </style>
+</head>
+
+<body>
+  <div class="header">
+    <h2 class="question">JavaScript Interview Questions</h2>
+    <button class="toggle-theme" id="themeToggle" onclick="toggleTheme()">🌙</button>
+  </div>
+
+  <div class="tabs">
+    <button class="tab-btn active" onclick="showSection('junior', this)">Junior (1-3 yrs)</button>
+    <button class="tab-btn" onclick="showSection('intermediate', this)">Intermediate (3-8 yrs)</button>
+    <button class="tab-btn" onclick="showSection('experienced', this)">Experienced (10+ yrs)</button>
+    <button class="tab-btn" onclick="showSection('project-based', this)">Real project-based scenario questions</button>
+  </div>
+
+  <div class="faq-container" id="faqContainer"></div>
+
+  <script>
+    const faqData = [
+      { level: 'junior', category: "Basics", question: "What is JavaScript?", answer: "JavaScript is a high-level, interpreted programming language used to create interactive effects in web browsers." },
+      { level: 'junior', category: "Basics", question: "What are the data types in JavaScript?", answer: "JavaScript supports Undefined, Null, Boolean, String, Symbol, Number, BigInt and Object." },
+      { level: 'junior', category: "Basics", question: "What is the difference between == and ===?", answer: "== checks for value equality with type coercion, while === checks for both value and type equality." },
+      { level: 'junior', category: "Basics", question: "What are closures in JavaScript?", answer: "A closure is a function that retains access to its lexical scope even when executed outside its scope." },
+
+      { level: 'intermediate', category: "Advanced", question: "What is a prototype in JavaScript?", answer: "Every JavaScript object has a prototype, which is another object it inherits methods and properties from." },
+      { level: 'intermediate', category: "Advanced", question: "Explain event delegation.", answer: "Event delegation is a technique involving adding a single event listener to a parent element to handle events on its children." },
+      { level: 'intermediate', category: "DOM/Events", question: "What is event bubbling?", answer: "Event bubbling is the concept where an event starts at the most specific element and flows outward to the least specific one." },
+      { level: 'intermediate', category: "DOM/Events", question: "How can you prevent event bubbling?", answer: "Use event.stopPropagation() in the event handler." },
+      { level: 'experienced', category: "Asynchronous JS", question: "What is the event loop?", answer: "The event loop handles execution of multiple chunks of your program over time, using the call stack and callback queue." },
+      { level: 'experienced', category: "Asynchronous JS", question: "What is async/await?", answer: "Async/await is syntactic sugar over Promises, making asynchronous code look synchronous." },
+      { level: 'experienced', category: "Miscellaneous", question: "What are service workers?", answer: "Service workers are scripts that run in the background and provide offline support and caching." },
+      { level: 'experienced', category: "Miscellaneous", question: "What is hoisting?", answer: "Hoisting is JavaScript's default behavior of moving declarations to the top." },
+      { level: 'experienced', category: "Core Concepts", question: "What is hoisting?", answer: "Hoisting is JavaScript's default behavior of moving declarations (variables and functions) to the top of their scope before code execution." },
+      { level: 'experienced', category: "Execution", question: "What is the event loop in JavaScript?", answer: "The event loop is a mechanism that handles asynchronous operations by placing them in a queue and executing them one at a time after the current call stack is empty." },
+      { level: 'experienced', category: "Execution", question: "What are microtasks and macrotasks?", answer: "Microtasks (e.g., Promise callbacks) are executed before the next macrotask (e.g., setTimeout) after the current operation completes." },
+      { level: 'experienced', category: "Scope", question: "What is a closure?", answer: "A closure is a function that retains access to its lexical scope even when the function is executed outside of that scope." },
+      { level: 'experienced', category: "OOP", question: "What is the prototype chain?", answer: "The prototype chain is used to implement inheritance in JavaScript, where objects inherit from other objects via the prototype property." },
+      { level: 'experienced', category: "Variables", question: "What is the difference between var, let, and const?", answer: "var is function-scoped and hoisted; let and const are block-scoped, with const being immutable after declaration." },
+      { level: 'experienced', category: "Functions", question: "What is currying?", answer: "Currying is the process of transforming a function with multiple arguments into a sequence of functions, each taking a single argument." },
+      { level: 'experienced', category: "Performance", question: "What is debouncing?", answer: "Debouncing ensures that a function is invoked only after a specified delay has passed since the last time it was called." },
+      { level: 'experienced', category: "Performance", question: "What is throttling?", answer: "Throttling ensures a function is called at most once in a specified time interval." },
+      { level: 'experienced', category: "DOM", question: "What is event delegation?", answer: "Event delegation involves using a single event listener on a parent element to manage events on its child elements." },
+      { level: 'experienced', category: "Memory", question: "What causes memory leaks in JavaScript?", answer: "Memory leaks occur due to unused references like global variables, closures, or DOM nodes not properly removed." },
+      { level: 'experienced', category: "Security", question: "How do you prevent XSS in JavaScript applications?", answer: "By sanitizing user inputs, using Content Security Policy headers, and avoiding unsafe DOM manipulations like innerHTML." },
+      { level: 'experienced', category: "ES6+", question: "What is the difference between spread and rest operators?", answer: "The spread operator expands elements, while the rest operator collects them into a single array." },
+      { level: 'experienced', category: "Concurrency", question: "How does async/await work in JavaScript?", answer: "async functions return promises; await pauses execution until the promise resolves or rejects." },
+      { level: 'experienced', category: "Data Structures", question: "What are WeakMap and WeakSet?", answer: "They hold weak references to objects, allowing garbage collection and preventing memory leaks." },
+      { level: 'experienced', category: "Design Patterns", question: "What is the module pattern?", answer: "The module pattern encapsulates logic within closures and exposes only public APIs." },
+      { level: 'experienced', category: "ES6+", question: "What are template literals?", answer: "Template literals are string literals allowing embedded expressions using backticks and ${} syntax." },
+      { level: 'experienced', category: "ES6+", question: "What are tagged template literals?", answer: "They are a way to customize the string interpolation behavior by calling a function on a template literal." },
+      { level: 'experienced', category: "Functions", question: "What is the difference between call, apply, and bind?", answer: "call and apply immediately invoke a function with a specified context; bind returns a new function with the bound context." },
+      { level: 'experienced', category: "Asynchronous", question: "What is Promise.all and Promise.race?", answer: "Promise.all waits for all promises to resolve; Promise.race resolves/rejects as soon as one promise settles." },
+      { level: 'experienced', category: "Asynchronous", question: "What is a race condition?", answer: "A race condition occurs when multiple asynchronous operations compete and cause unpredictable behavior based on timing." },
+      { level: 'experienced', category: "Memory", question: "How does garbage collection work in JavaScript?", answer: "The JavaScript engine removes objects that are no longer referenced, primarily using mark-and-sweep algorithms." },
+      { level: 'experienced', category: "Best Practices", question: "Why should we avoid using 'eval'?", answer: "Using eval can lead to code injection vulnerabilities and deoptimization by JavaScript engines." },
+      { level: 'experienced', category: "OOP", question: "What are classes in JavaScript?", answer: "Classes are syntactic sugar over constructor functions and prototypes for easier object-oriented programming." },
+      { level: 'experienced', category: "OOP", question: "How is inheritance implemented in JavaScript?", answer: "Inheritance is done through prototypes or ES6 classes using 'extends' and 'super' keywords." },
+      { level: 'experienced', category: "Syntax", question: "What is destructuring?", answer: "Destructuring is a syntax for unpacking values from arrays or properties from objects into distinct variables." },
+      { level: 'experienced', category: "Types", question: "What is the typeof operator and its quirks?", answer: "'typeof null' returns 'object', which is a long-standing JavaScript bug." },
+      { level: 'experienced', category: "Types", question: "What is NaN and how do you check for it?", answer: "NaN means Not-a-Number; use Number.isNaN() to accurately check for it." },
+      { level: 'experienced', category: "Design Patterns", question: "What is the singleton pattern?", answer: "The singleton pattern restricts instantiation of a class to a single instance and provides a global access point to it." },
+      { level: 'experienced', category: "Functions", question: "What is a higher-order function?", answer: "A function that takes one or more functions as arguments or returns a function." },
+      { level: 'experienced', category: "Functional", question: "What are pure functions?", answer: "Pure functions always return the same output for the same input and have no side effects." },
+      { level: 'experienced', category: "Functional", question: "What is immutability?", answer: "Immutability means not modifying data directly but creating new copies with updated data." },
+      { level: 'experienced', category: "Data Structures", question: "What is the difference between Set and Map?", answer: "Set stores unique values, Map stores key-value pairs with keys of any type." },
+      { level: 'experienced', category: "Modules", question: "What is the difference between CommonJS and ES6 modules?", answer: "CommonJS is synchronous (used in Node.js), ES6 modules are static and asynchronous (used in modern browsers)." },
+      { level: 'experienced', category: "Patterns", question: "What is function composition?", answer: "Function composition is combining two or more functions to produce a new function." },
+      { level: 'experienced', category: "Tooling", question: "What is tree shaking?", answer: "Tree shaking is a build optimization technique to eliminate dead code in bundlers like Webpack." },
+      { level: 'experienced', category: "Tooling", question: "What is transpiling?", answer: "Transpiling converts modern JS code into backward-compatible versions using tools like Babel." },
+      { level: 'experienced', category: "DOM", question: "What is the virtual DOM?", answer: "A virtual DOM is an in-memory representation of the real DOM used to optimize rendering performance." },
+      { level: 'experienced', category: "Async", question: "What is a generator function?", answer: "A generator is a function that can be paused and resumed using the yield keyword." },
+      { level: 'experienced', category: "Concurrency", question: "What are Web Workers?", answer: "Web Workers run JavaScript in the background, on a separate thread, for parallel processing." },
+      { level: 'experienced', category: "Syntax", question: "What is the optional chaining operator?", answer: "Optional chaining (?.) lets you safely access deeply nested properties without checking each level." },
+      { level: 'experienced', category: "Syntax", question: "What is the nullish coalescing operator?", answer: "The nullish coalescing operator (??) returns the right-hand operand only if the left is null or undefined." },
+      { level: 'experienced', category: "ES6+", question: "What is Symbol in JavaScript?", answer: "Symbols are unique and immutable primitive values used as object property keys." },
+      { level: 'experienced', category: "Functional", question: "What is memoization?", answer: "Memoization is a performance optimization technique that caches function results for given inputs." },
+      { level: 'experienced', category: "Meta-programming", question: "What is Proxy in JavaScript?", answer: "Proxy is an object that wraps another object and intercepts operations like reading or writing properties." },
+      { level: 'experienced', category: "Meta-programming", question: "What is Reflect in JavaScript?", answer: "Reflect is a built-in object that provides methods for interceptable operations (used with proxies)." },
+      { level: 'experienced', category: "DOM", question: "What is Shadow DOM?", answer: "Shadow DOM is a web standard that enables encapsulated DOM and styling for web components." },
+      { level: 'experienced', category: "Security", question: "What is the difference between innerHTML and textContent?", answer: "innerHTML parses HTML, potentially exposing XSS risks; textContent safely sets text only." },
+      { level: 'experienced', category: "Design Patterns", question: "What is the observer pattern?", answer: "Observer pattern allows objects (subscribers) to be notified of state changes in another object (subject)." },
+
+      { level: "project-based", category: "Architecture", question: "How would you design a large-scale frontend application for performance and maintainability?", answer: "Use component-based architecture (React/Vue), lazy loading, code splitting, state management (Redux/Zustand), and modular folder structure." },
+
+      { level: "project-based", category: "Performance", question: "How did you optimize slow rendering lists in a dashboard?", answer: "By using virtualization libraries like react-window, memoizing components, and lazy loading sections." },
+
+      { level: "project-based", category: "Asynchronous", question: "How do you handle multiple concurrent API calls and combine their results?", answer: "Use Promise.all or async/await with error boundaries to combine data from multiple APIs efficiently." },
+
+      { level: "project-based", category: "Error Handling", question: "How do you implement global error handling in a SPA?", answer: "Using a global error boundary, window.onerror, and centralized error logging with services like Sentry." },
+
+      { level: "project-based", category: "Testing", question: "How do you write unit tests for API services?", answer: "Using Jest or Mocha with mocks/spies, testing success and failure paths of service functions independently." },
+
+      { level: "project-based", category: "Performance", question: "How do you detect and fix memory leaks in your application?", answer: "Use Chrome DevTools' performance tab and heap snapshots to find retained DOM nodes and uncollected closures." },
+
+      { level: "project-based", category: "State Management", question: "When do you choose Context API vs Redux or Zustand?", answer: "Context API for light, non-frequent updates; Redux/Zustand for scalable, complex state flows and devtools support." },
+
+      { level: "project-based", category: "Security", question: "How did you prevent XSS in form-based user inputs?", answer: "By sanitizing inputs using libraries like DOMPurify, avoiding innerHTML, and using CSP headers." },
+
+      { level: "project-based", category: "Tooling", question: "How do you debug a large-scale JS application in production?", answer: "Using sourcemaps, error logging tools like Sentry, and remote logging with metadata (user ID, route, etc.)." },
+
+      { level: "project-based", category: "Testing", question: "How do you test debounced or throttled functions?", answer: "Use Jest’s fake timers to control and assert behavior during specific delay intervals." },
+
+      { level: "project-based", category: "Deployment", question: "How do you reduce bundle size in a production React app?", answer: "Tree shaking, lazy imports, avoiding moment.js, analyzing bundle with Webpack Bundle Analyzer." },
+
+      { level: "project-based", category: "Concurrency", question: "How do you handle race conditions when fetching resources?", answer: "Use abort controllers or compare timestamps/tokens to ignore outdated responses." },
+
+      { level: "project-based", category: "Async", question: "How do you retry failed API requests with backoff?", answer: "Implement retry logic using exponential backoff with setTimeout or use libraries like axios-retry." },
+
+      { level: "project-based", category: "UX", question: "How do you keep the UI responsive during heavy operations?", answer: "Use Web Workers or split tasks using requestIdleCallback or setTimeout to chunk processing." },
+
+      { level: "project-based", category: "DOM", question: "How do you efficiently update a table with thousands of rows?", answer: "Use windowing techniques and avoid unnecessary re-renders with React.memo or key-based updates." },
+
+      { level: "project-based", category: "Authentication", question: "How do you handle token expiration and auto-refresh in SPAs?", answer: "Intercept 401 responses, store tokens securely, and implement silent token refresh with background fetch." },
+
+      { level: "project-based", category: "Security", question: "How do you secure sensitive data in frontend JavaScript?", answer: "Avoid storing secrets in the frontend; obfuscate code, and use environment variables only for non-sensitive config." },
+
+      { level: "project-based", category: "Integration", question: "How do you consume paginated API results and handle infinite scroll?", answer: "Track current page, loading state, and use scroll events or IntersectionObserver to fetch more data." },
+
+      { level: "project-based", category: "Forms", question: "How do you manage dynamic forms with conditional logic?", answer: "Build reusable components, use useReducer or Formik/Yup for validations and controlled logic." },
+
+      { level: "project-based", category: "Optimization", question: "What would you do if a page takes too long to load on mobile?", answer: "Defer non-critical resources, optimize images, compress bundles, and use performance budgets." },
+
+      { level: "project-based", category: "Code Quality", question: "How do you enforce coding standards across a team?", answer: "Use ESLint, Prettier, commit hooks, and CI pipelines with code style rules and formatters." },
+
+      { level: "project-based", category: "Team Collaboration", question: "How do you manage feature flags in a JavaScript application?", answer: "Use a feature flag service or config-driven flags with conditionals for dynamic toggles." },
+
+      { level: "project-based", category: "API", question: "How do you handle APIs with version mismatches in frontend?", answer: "Use adapters to transform responses, maintain backward compatibility, and version endpoints clearly." },
+
+      { level: "project-based", category: "Caching", question: "How do you cache API data to reduce server load?", answer: "Use in-memory cache, localStorage, or SWR/React Query with cache-and-network strategy." },
+
+      { level: "project-based", category: "Routing", question: "How do you handle route-based code splitting?", answer: "Use dynamic `import()` and lazy-load route components to reduce initial bundle size." },
+
+      { level: "project-based", category: "Build", question: "How do you set up environment-based configuration for frontend builds?", answer: "Use environment variables (e.g., VITE_, NEXT_PUBLIC_) and configure build-time injection." },
+
+      { level: "project-based", category: "Concurrency", question: "How do you prevent duplicate form submissions?", answer: "Disable the submit button after first click, or use a submission token/session ID." },
+
+      { level: "project-based", category: "Browser Compatibility", question: "How do you ensure your app works across all major browsers?", answer: "Use Babel for transpilation, polyfills for unsupported APIs, and browser testing tools like BrowserStack." },
+
+      { level: "project-based", category: "Observability", question: "How do you track user behavior in JavaScript apps?", answer: "Integrate analytics tools (GA, Mixpanel), log events, and monitor session data via custom trackers." },
+
+      { level: "project-based", category: "UI State", question: "How do you manage complex modal logic with nested modals?", answer: "Centralize modal state in a store, and build a stack-based or context-based modal manager." },
+
+      { level: "project-based", category: "Accessibility", question: "How do you make your app accessible (a11y)?", answer: "Use semantic HTML, ARIA roles, keyboard navigation support, and audit with Lighthouse or axe." },
+
+      { level: "project-based", category: "Upgrade", question: "How do you handle upgrading a legacy JavaScript project to ES6?", answer: "Use automated refactoring tools, add transpilers, and refactor in phases with test coverage." },
+
+      { level: "project-based", category: "Debugging", question: "How do you debug an async operation that fails silently?", answer: "Add try/catch, verbose logging, wrap async flows with monitoring tools like Sentry or Debug logger." },
+
+      { level: "project-based", category: "DevOps", question: "How do you monitor and measure frontend performance post-deployment?", answer: "Use tools like Google Lighthouse, Web Vitals, New Relic, and synthetic monitoring dashboards." },
+
+      { level: "project-based", category: "SSR", question: "How do you implement server-side rendering for SEO in React?", answer: "Use Next.js with SSR routes, prefetch data on server, and ensure proper metadata tags." },
+
+      { level: "project-based", category: "Testing", question: "How do you test a component that relies on timers or async events?", answer: "Use fake timers (jest.useFakeTimers) and wait utilities (e.g. waitFor) in your testing framework." },
+
+      { level: "project-based", category: "Design Systems", question: "How do you build a reusable component library?", answer: "Create base components, document with Storybook, publish to npm, and enforce design tokens." },
+
+      { level: "project-based", category: "Forms", question: "How do you handle large forms with dynamic fields and validations?", answer: "Use libraries like Formik or React Hook Form with schema validation (Yup or Zod)." },
+
+      { level: "project-based", category: "Networking", question: "How do you cancel a pending fetch request?", answer: "Use AbortController and signal API in modern browsers to cancel ongoing fetch calls." },
+
+      { level: "project-based", category: "Modularization", question: "How do you structure a monorepo frontend project?", answer: "Use tools like Turborepo, Yarn Workspaces, and split feature modules into separate packages." },
+
+      { level: "project-based", category: "Resilience", question: "How do you handle flaky third-party APIs in production?", answer: "Implement retries with backoff, circuit breakers, and user-facing fallbacks." },
+
+      { level: "project-based", category: "Event Handling", question: "How do you handle complex event chains across components?", answer: "Use centralized event bus or pub/sub pattern, or leverage state managers like Redux or Zustand." },
+
+      { level: "project-based", category: "Deployment", question: "How do you roll back a frontend release?", answer: "Use feature toggles, Git-based versioning, or CDN release tagging with rollback scripts." },
+
+      { level: "project-based", category: "Animation", question: "How do you optimize animation performance?", answer: "Use transform and opacity for GPU-accelerated animations and avoid layout thrashing." },
+
+      { level: "project-based", category: "Data Sync", question: "How do you handle real-time updates from backend?", answer: "Use WebSockets, SSE, or polling based on the use case and application scale." },
+
+      { level: "project-based", category: "SEO", question: "How do you improve SEO in a JavaScript-heavy app?", answer: "Use SSR/SSG frameworks like Next.js or Nuxt, pre-render metadata, and use semantic HTML." },
+
+      { level: "project-based", category: "Maintenance", question: "How do you refactor a tightly coupled legacy codebase?", answer: "Write regression tests, identify modules, introduce abstraction layers, and refactor incrementally." },
+
+      { level: "project-based", category: "CI/CD", question: "How do you enforce linting and tests before every commit?", answer: "Use Husky with pre-commit hooks to run ESLint, Prettier, and unit tests before code is committed." },
+      
+    ];
+
+    // Split into different arrays
+    const juniorFAQs = faqData.filter(item => item.level === 'junior');
+    const intermediateFAQs = faqData.filter(item => item.level === 'intermediate');
+    const experiencedFAQs = faqData.filter(item => item.level === 'experienced');
+    const projectbasedFAqs = faqData.filter(item => item.level === 'project-based');
+    const faqContainer = document.getElementById('faqContainer');
+
+    function renderFAQs(level) {
+      faqContainer.innerHTML = '';
+      let selectedData = [];
+
+      if (level === 'junior') selectedData = juniorFAQs;
+      else if (level === 'intermediate') selectedData = intermediateFAQs;
+      else if (level === 'experienced') selectedData = experiencedFAQs;
+      else if (level === 'project-based') selectedData = projectbasedFAqs;
+      selectedData.forEach((item, index) => {
+        const div = document.createElement("div");
+        div.className = "faq-item";
+        div.innerHTML = `
+          <div class="faq-question" onclick="toggleAnswer('answer-${level}-${index}')">
+            <span><strong>${index + 1}: </strong> ${item.question}</span>
+            <span>▶</span>
+          </div>
+          <div class="faq-answer" id="answer-${level}-${index}">${item.answer}</div>
+        `;
+        faqContainer.appendChild(div);
+      });
+    }
+
+    function toggleAnswer(id) {
+      const el = document.getElementById(id);
+      el.style.display = el.style.display === "block" ? "none" : "block";
+    }
+
+    function toggleTheme() {
+      const body = document.body;
+      const themeBtn = document.getElementById("themeToggle");
+
+      body.classList.toggle("dark");
+
+      // Toggle icon based on theme
+      if (body.classList.contains("dark")) {
+        themeBtn.textContent = "🌞"; // Light mode icon
+      } else {
+        themeBtn.textContent = "🌙"; // Dark mode icon
+      }
+    }
+
+    function showSection(level, button) {
+      const allTabs = document.querySelectorAll('.tab-btn');
+      allTabs.forEach(tab => tab.classList.remove('active'));
+      button.classList.add('active');
+      renderFAQs(level);
+    }
+
+    // Initial render
+    renderFAQs('junior');
+  </script>
+</body>
+
+</html>

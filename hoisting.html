@@ -1,0 +1,371 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>JavaScript Hoisting - Interactive Playground</title>
+  <style>
+    :root {
+      --bg-light: #f9f9f9;
+      --text-light: #000;
+      --bg-dark: #121212;
+      --text-dark: #eee;
+      --primary: #d63384;
+    }
+
+    body {
+      font-family: "Segoe UI", sans-serif;
+      padding: 30px;
+      transition: background 0.3s, color 0.3s;
+      background-color: var(--bg-light);
+      color: var(--text-light);
+    }
+
+    body.dark {
+      background-color: var(--bg-dark);
+      color: var(--text-dark);
+    }
+
+    h1 {
+      color: var(--primary);
+    }
+
+    .theme-toggle {
+      float: right;
+      margin-top: -40px;
+    }
+
+    .add-button {
+      margin: 10px 0;
+      padding: 5px 8px;
+      background-color: green;
+      color: white;
+      border: none;
+      border-radius: 5px;
+      cursor: pointer;
+    }
+
+    .example {
+      margin-bottom: 40px;
+      border: 1px solid #ccc;
+      padding: 15px;
+      border-radius: 8px;
+      background: #fff;
+    }
+
+    body.dark .example {
+      background-color: #1e1e1e;
+      border-color: #444;
+    }
+
+    input,
+    textarea {
+      width: 100%;
+      padding: 10px;
+      font-family: monospace;
+      border: 1px solid #ccc;
+      border-radius: 6px;
+      margin-bottom: 10px;
+      background: #f9f9f9;
+      padding-right: 0px;
+    }
+
+    .textarea-custom {
+      min-height: 300px;
+    }
+
+    body.dark input,
+    body.dark textarea {
+      background-color: #2d2d2d;
+      color: #fff;
+      border-color: #444;
+    }
+
+    button {
+      margin-top: 10px;
+      margin-right: 8px;
+      padding: 4px 12px;
+      border: none;
+      border-radius: 4px;
+      background-color: var(--primary);
+      color: white;
+      cursor: pointer;
+    }
+
+    .output,
+    .explanation {
+      background: #222;
+      color: #0f0;
+      padding: 10px;
+      margin-top: 10px;
+      font-family: monospace;
+      border-radius: 4px;
+      white-space: pre-wrap;
+      display: none;
+    }
+
+    .explanation {
+      color: #f0f0f0;
+      background-color: #333;
+    }
+
+    .pagination {
+      display: flex;
+      justify-content: center;
+      gap: 10px;
+      margin-top: 20px;
+      align-items: center;
+    }
+
+    .page-info {
+      font-weight: bold;
+      color: var(--primary);
+    }
+
+    .example-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+
+    #addFormContainer {
+      display: none;
+    }
+  </style>
+</head>
+
+<body>
+  <h1>📚 JavaScript Hoisting - Interactive Playground</h1>
+  <button class="theme-toggle" onclick="toggleTheme()">Toggle Theme</button>
+  <button class="add-button" onclick="toggleAddForm()">➕ Add Question</button>
+
+  <div id="addFormContainer" class="example" style="background:#eef">
+    <h3 id="formTitle">Add New Hoisting Example</h3>
+    <input id="newTitle" placeholder="Title" />
+    <textarea id="newCode" class="textarea-custom" placeholder="Code"></textarea>
+    <textarea id="newExplanation" placeholder="Explanation"></textarea>
+    <button id="submitBtn" onclick="submitExample()">✅ Add</button>
+    <button onclick="cancelEdit()" style="background-color:red">❌ Cancel</button>
+  </div>
+
+  <div id="examples"></div>
+
+  <div class="pagination">
+    <button onclick="previousPage()">Previous</button>
+    <button onclick="nextPage()">Next</button>
+    <span class="page-info" id="pageInfo"></span>
+  </div>
+
+  <script>
+    const examples = [
+      {
+        title: "Hoisting with var",
+        code: `console.log(a);\nvar a = 10;\nconsole.log(a);`,
+        explanation: "Variable 'a' is hoisted but initialized as undefined, so first console.log prints 'undefined'."
+      },
+      {
+        title: "Function hoisting",
+        code: `h();\nfunction h() {\n  console.log(\"hello world\");\n}`,
+        explanation: "Function declarations are hoisted with their definitions, so this works."
+      },
+      {
+        title: "let not hoisted",
+        code: `function foo() {\n  console.log(b);\n}\nlet b = 20;\nfoo();`,
+        explanation: "Accessing a variable declared with let before initialization throws ReferenceError."
+      },
+      {
+        title: "Hoisting with assignment before declaration",
+        code: `console.log(c);\nc = 30;\nvar c;`,
+        explanation: "Variable c is hoisted and initialized to undefined. Assignment after usage leads to undefined on first log."
+      },
+      {
+        title: "Function reads hoisted var",
+        code: `function d() {\n  console.log(e);\n}\nvar e = 40;\nd();`,
+        explanation: "Variable e is hoisted, so it is accessible inside function d."
+      },
+      {
+        title: "Local hoisting inside function",
+        code: `var f = 50;\nfunction g() {\n  console.log(f);\n  var f = 60;\n  console.log(f);\n}\ng();`,
+        explanation: "Local variable f is hoisted inside g, shadowing the global one. First log gives undefined."
+      },
+      {
+        title: "let hoisting error",
+        code: `console.log(i);\nlet i = 10;`,
+        explanation: "Temporal dead zone for let variables leads to ReferenceError if accessed before declaration."
+      },
+      {
+        title: "Conditionally hoisted var (false branch)",
+        code: `var j = 80;\nfunction k() {\n  console.log(j);\n  if (false) {\n    var j = 90;\n  }\n  console.log(j);\n}\nk();`,
+        explanation: "Variable j is hoisted inside function, so first and second log are both undefined."
+      },
+      {
+        title: "Conditionally hoisted var (true branch)",
+        code: `var j = 80;\nfunction k() {\n  console.log(j);\n  if (true) {\n    var j = 90;\n  }\n  console.log(j);\n}\nk();`,
+        explanation: "Variable j is hoisted and redefined inside function. First log undefined, second 90."
+      },
+      {
+        title: "Hoisting shadowed var",
+        code: `function k() {\n  console.log(j);\n  if (true) {\n    var j = 90;\n  }\n  console.log(j);\n}\nk();`,
+        explanation: "Same shadowing and hoisting behavior even if outer j not present."
+      },
+      {
+        title: "var hoisting then assignment",
+        code: `console.log(l);\nvar l = 100;\nconsole.log(l);`,
+        explanation: "First log undefined due to hoisting, second log 100."
+      },
+      {
+        title: "Function hoisting with var",
+        code: `function m() {\n  console.log('step1');\n  console.log(n);\n  var n = 120;\n  console.log('step2');\n  console.log(n);\n}\nm();\nconsole.log('step3');\nconsole.log(n);`,
+        explanation: "Inside m, n is hoisted to undefined initially. Outside m, n is not defined (ReferenceError)."
+      }
+    ];
+
+    let currentPage = 0;
+    const examplesPerPage = 1;
+    let editIndex = null;
+
+    const examplesContainer = document.getElementById("examples");
+    const pageInfo = document.getElementById("pageInfo");
+
+    function renderExamples() {
+      examplesContainer.innerHTML = "";
+      const start = currentPage * examplesPerPage;
+      const visible = examples.slice(start, start + examplesPerPage);
+
+      visible.forEach((ex, i) => {
+        const index = start + i;
+        const div = document.createElement("div");
+        div.className = "example";
+        div.innerHTML = `
+          <div class="example-header">
+            <h3>Question ${index + 1}: ${ex.title}</h3>
+            <div>
+              <button onclick="toggleOutput('code${index}', 'output${index}', this)">Run</button>
+              <button onclick="toggleExplanation('explanation${index}', this)">Show Explanation</button>
+              <button onclick="editExample(${index})">✏️ Edit</button>
+              <button onclick="deleteExample(${index})">🗑️ Delete</button>
+            </div>
+          </div>
+          <textarea class='textarea-custom' id="code${index}">${ex.code}</textarea>
+          <div id="output${index}" class="output"></div>
+          <div id="explanation${index}" class="explanation">${ex.explanation}</div>`;
+        examplesContainer.appendChild(div);
+      });
+
+      pageInfo.textContent = `Question ${currentPage + 1} of ${examples.length}`;
+    }
+
+    function toggleTheme() {
+      document.body.classList.toggle("dark");
+    }
+
+    function runCode(codeId, outputId) {
+      const code = document.getElementById(codeId).value;
+      const outputDiv = document.getElementById(outputId);
+      const originalConsoleLog = console.log;
+      let logs = "";
+      try {
+        console.log = (...args) => logs += args.join(" ") + "\n";
+        new Function(code)();
+        outputDiv.textContent = logs || "✅ Code executed with no output.";
+      } catch (err) {
+        outputDiv.textContent = "❌ Error: " + err.message;
+      } finally {
+        console.log = originalConsoleLog;
+      }
+    }
+
+    function toggleOutput(codeId, outputId, btn) {
+      const output = document.getElementById(outputId);
+      output.style.display = output.style.display === "block" ? "none" : "block";
+      btn.textContent = output.style.display === "block" ? "Hide Output" : "Run";
+      if (output.style.display === "block") runCode(codeId, outputId);
+    }
+
+    function toggleExplanation(id, btn) {
+      const exp = document.getElementById(id);
+      exp.style.display = exp.style.display === "block" ? "none" : "block";
+      btn.textContent = exp.style.display === "block" ? "Hide Explanation" : "Show Explanation";
+    }
+
+    function toggleAddForm() {
+      resetForm();
+      document.getElementById("addFormContainer").style.display = "block";
+    }
+
+    function cancelEdit() {
+      resetForm();
+      document.getElementById("addFormContainer").style.display = "none";
+    }
+
+    function resetForm() {
+      editIndex = null;
+      document.getElementById("newTitle").value = "";
+      document.getElementById("newCode").value = "";
+      document.getElementById("newExplanation").value = "";
+      document.getElementById("formTitle").textContent = "Add New Hoisting Example";
+      document.getElementById("submitBtn").textContent = "✅ Add";
+    }
+
+    function submitExample() {
+      const title = document.getElementById("newTitle").value.trim();
+      const code = document.getElementById("newCode").value.trim();
+      const explanation = document.getElementById("newExplanation").value.trim();
+
+      if (!title || !code || !explanation) return alert("Please fill in all fields.");
+
+      const newExample = { title, code, explanation };
+
+      if (editIndex !== null) {
+        examples[editIndex] = newExample;
+      } else {
+        examples.push(newExample);
+        currentPage = examples.length - 1;
+      }
+
+      cancelEdit();
+      renderExamples();
+    }
+
+    function editExample(index) {
+      const ex = examples[index];
+      document.getElementById("newTitle").value = ex.title;
+      document.getElementById("newCode").value = ex.code;
+      document.getElementById("newExplanation").value = ex.explanation;
+      document.getElementById("formTitle").textContent = "Edit Hoisting Example";
+      document.getElementById("submitBtn").textContent = "💾 Update";
+      editIndex = index;
+      document.getElementById("addFormContainer").style.display = "block";
+    }
+
+    function deleteExample(index) {
+      if (confirm("Delete this question?")) {
+        examples.splice(index, 1);
+        if (currentPage >= examples.length) currentPage = examples.length - 1;
+        renderExamples();
+      }
+    }
+
+    function nextPage() {
+      if ((currentPage + 1) * examplesPerPage < examples.length) {
+        currentPage++;
+        renderExamples();
+      }
+    }
+
+    function previousPage() {
+      if (currentPage > 0) {
+        currentPage--;
+        renderExamples();
+      }
+    }
+
+    renderExamples();
+  </script>
+</body>
+
+</html>
